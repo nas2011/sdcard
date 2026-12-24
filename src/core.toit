@@ -305,7 +305,7 @@ class SDCard extends flash.Mount:
     */
   write data/data.Data path/string  -> none:
     path = full-dir-path path
-    file.write-content data --path=path --permissions=(file.CREAT | file.WRONLY)
+    file.write-content data --path=path
 
 
   /**
@@ -313,7 +313,12 @@ class SDCard extends flash.Mount:
   */
   append data/data.Data path/string -> none:
     path = full-dir-path path
-    err := catch: file.write-content data --path=path --permissions=(file.APPEND | file.RDWR)
+    err := catch:
+      stream := file.Stream path (file.APPEND | file.WRONLY | file.CREAT) ((6 << 6) | (6 << 3) | 6)
+      try:
+        stream.out.write data
+      finally:
+        stream.close
     if err:
       print "File not appended due to error: $err"
 
